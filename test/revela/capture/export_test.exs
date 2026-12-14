@@ -203,7 +203,12 @@ defmodule Revela.Capture.ExportTest do
     File.mkdir_p!(uploads)
     preview = Path.join(uploads, "only.jpg")
     File.write!(preview, "preview-bytes")
-    on_exit(fn -> File.rm_rf!(uploads) end)
+    # A pasta de uploads e a mesma do dev e o id do editorial de teste colide
+    # com editoriais reais: remover so o que o teste criou.
+    on_exit(fn ->
+      File.rm(preview)
+      File.rmdir(uploads)
+    end)
 
     {:ok, photo} =
       Capture.create_photo(%{
