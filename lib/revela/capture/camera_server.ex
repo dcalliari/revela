@@ -1337,7 +1337,7 @@ defmodule Revela.Capture.CameraServer do
   end
 
   defp fetch_live_free_disk_bytes(path) do
-    path_chars = path |> Path.expand() |> String.to_charlist()
+    path_chars = path |> Path.expand() |> disksup_safe_path() |> String.to_charlist()
 
     case :disksup.get_disk_info(path_chars) do
       [{_id, 0, 0, 0}] ->
@@ -1349,6 +1349,18 @@ defmodule Revela.Capture.CameraServer do
 
       _other ->
         :unavailable
+    end
+  end
+
+  # disksup concatena o caminho num `df` sem aspas: o espaco que todo nome de
+  # editorial tem quebra a leitura ({path, 0, 0, 0}) e metacaractere iria ao
+  # shell. Consulta o ancestral mais proximo com caminho seguro (mesmo disco).
+  @doc false
+  def disksup_safe_path(path) do
+    if path =~ ~r{\A[A-Za-z0-9/._-]+\z} do
+      path
+    else
+      disksup_safe_path(Path.dirname(path))
     end
   end
 

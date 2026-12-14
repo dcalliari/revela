@@ -4,6 +4,17 @@ defmodule Revela.Capture.CameraServerTest do
   alias Revela.Capture
   alias Revela.Capture.CameraServer
 
+  test "disksup_safe_path sobe ate um ancestral sem espaco (pasta de editorial)" do
+    assert CameraServer.disksup_safe_path("/srv/revela/editorials/2026-12-14 Tayna 153559-5666") ==
+             "/srv/revela/editorials"
+
+    assert CameraServer.disksup_safe_path("/srv/revela/editorials/a;rm -rf x/sub") ==
+             "/srv/revela/editorials"
+
+    assert CameraServer.disksup_safe_path("/srv/revela/editorials") == "/srv/revela/editorials"
+    assert CameraServer.disksup_safe_path("/com espaco") == "/"
+  end
+
   test "restaura editorial ativo do banco no boot" do
     editorials_dir = temporary_editorials_dir()
     folder = Path.join(editorials_dir, "2026-08-06 Casamento 120000-1")
